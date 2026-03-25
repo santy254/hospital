@@ -46,7 +46,10 @@ $otherPatients = $totalPatients - $maleCount - $femaleCount;
             <h1 class="text-2xl font-bold text-gray-900">Patients</h1>
             <p class="text-gray-500 text-sm mt-1">Manage and view all patient records</p>
         </div>
-        <button onclick="openAddPatientModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-5 py-2.5 rounded-xl font-medium transition">+ Add Patient</button>
+        <div class="flex gap-2">
+            <button onclick="renderPatientPrintReport()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm px-5 py-2.5 rounded-xl font-medium transition">Print Patient Report</button>
+            <button onclick="openAddPatientModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-5 py-2.5 rounded-xl font-medium transition">+ Add Patient</button>
+        </div>
     </div>
 
     <!-- Summary Cards -->
@@ -119,6 +122,37 @@ $otherPatients = $totalPatients - $maleCount - $femaleCount;
             </tbody>
         </table>
     </div>
+</div>
+
+<!-- Patient Print Report Container -->
+<div id="patientPrintContainer" class="hidden p-6 bg-white text-black">
+    <h1 class="text-2xl font-bold mb-4">Patient Data Report</h1>
+    <p class="text-sm text-gray-600 mb-4">Generated: <?php echo date('l, d F Y g:i A'); ?></p>
+
+    <table class="w-full text-left text-sm border border-slate-300 mb-6">
+        <thead>
+            <tr>
+                <th class="border px-3 py-2">Patient Name</th>
+                <th class="border px-3 py-2">Gender</th>
+                <th class="border px-3 py-2">Phone</th>
+                <th class="border px-3 py-2">DOB</th>
+                <th class="border px-3 py-2">Address</th>
+                <th class="border px-3 py-2">Added</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach($patients as $p): ?>
+            <tr>
+                <td class="border px-3 py-2"><?php echo htmlspecialchars($p['full_name']); ?></td>
+                <td class="border px-3 py-2"><?php echo htmlspecialchars($p['gender']); ?></td>
+                <td class="border px-3 py-2"><?php echo htmlspecialchars($p['phone']); ?></td>
+                <td class="border px-3 py-2"><?php echo date('M d, Y', strtotime($p['date_of_birth'])); ?></td>
+                <td class="border px-3 py-2"><?php echo htmlspecialchars($p['address']); ?></td>
+                <td class="border px-3 py-2"><?php echo date('M d, Y', strtotime($p['created_at'])); ?></td>
+            </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
 </div>
 
 <!-- Add Patient Modal -->
@@ -252,6 +286,15 @@ document.getElementById('addPatientModal').addEventListener('click', function(e)
         closeAddPatientModal();
     }
 });
+
+// Print Patient Report functionality
+function renderPatientPrintReport() {
+    const report = document.getElementById('patientPrintContainer');
+    if (!report) return;
+    report.classList.remove('hidden');
+    window.print();
+    setTimeout(() => { report.classList.add('hidden'); }, 1000);
+}
 
 // Delete Patient functionality
 function deletePatient(patientId, patientName) {

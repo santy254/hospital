@@ -94,6 +94,14 @@ $dept_data_json = json_encode($dept_data);
 ?>
 <?php include('includes/sidebar.php'); ?>
 
+<style>
+@media print {
+    body * { visibility: hidden; }
+    #printReportContainer, #printReportContainer * { visibility: visible; }
+    #printReportContainer { position: absolute; left: 0; top: 0; width: 100%; }
+}
+</style>
+
 <div class="ml-64 p-8 min-h-screen">
 
     <!-- Page Header -->
@@ -106,6 +114,11 @@ $dept_data_json = json_encode($dept_data);
             <span class="inline-flex items-center gap-2 bg-green-100 text-green-700 text-sm px-4 py-2 rounded-full font-medium">
                 <span class="w-2 h-2 bg-green-500 rounded-full"></span> System Online
             </span>
+            <button
+                type="button"
+                onclick="prepareAndPrintReport()"
+                class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-5 py-2.5 rounded-xl font-medium transition"
+            >Print Report</button>
         </div>
     </div>
 
@@ -247,6 +260,49 @@ $dept_data_json = json_encode($dept_data);
 
 </div>
 
+<!-- Print report container -->
+<div id="printReportContainer" class="hidden p-6 bg-white text-black">
+    <h1 class="text-2xl font-bold mb-4">MediCare System Report</h1>
+    <p class="text-sm text-gray-600 mb-6">Generated: <?php echo date('l, d F Y g:i A'); ?></p>
+
+    <h2 class="text-lg font-semibold">Summary</h2>
+    <table class="w-full text-left text-sm border border-slate-300 mb-6">
+        <tbody>
+            <tr><td class="border px-3 py-2">Total Patients</td><td id="pr_total_patients" class="border px-3 py-2"><?php echo $stats['total_patients']; ?></td></tr>
+            <tr><td class="border px-3 py-2">Appointments</td><td id="pr_total_appointments" class="border px-3 py-2"><?php echo $stats['total_appointments']; ?></td></tr>
+            <tr><td class="border px-3 py-2">Revenue</td><td id="pr_total_revenue" class="border px-3 py-2">KSh <?php echo number_format($stats['total_revenue'], 2); ?></td></tr>
+            <tr><td class="border px-3 py-2">Doctors</td><td id="pr_total_doctors" class="border px-3 py-2"><?php echo $stats['total_doctors']; ?></td></tr>
+            <tr><td class="border px-3 py-2">Tests</td><td id="pr_total_tests" class="border px-3 py-2"><?php echo $stats['total_tests']; ?></td></tr>
+            <tr><td class="border px-3 py-2">Medicines</td><td id="pr_total_medicines" class="border px-3 py-2"><?php echo $stats['total_medicines']; ?></td></tr>
+        </tbody>
+    </table>
+
+    <h2 class="text-lg font-semibold">Department Load</h2>
+    <table class="w-full text-left text-sm border border-slate-300 mb-6">
+        <thead><tr><th class="border px-3 py-2">Department</th><th class="border px-3 py-2">Appointments</th></tr></thead>
+        <tbody>
+            <?php foreach ($dept_load as $dept): ?>
+            <tr><td class="border px-3 py-2"><?php echo htmlspecialchars($dept['specialization']); ?></td><td class="border px-3 py-2"><?php echo $dept['appointment_count']; ?></td></tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+
+    <h2 class="text-lg font-semibold">Recent Appointments</h2>
+    <table class="w-full text-left text-sm border border-slate-300">
+        <thead><tr><th class="border px-3 py-2">Patient</th><th class="border px-3 py-2">Doctor</th><th class="border px-3 py-2">Date</th><th class="border px-3 py-2">Status</th></tr></thead>
+        <tbody>
+            <?php foreach ($recent_appointments as $appt): ?>
+            <tr>
+                <td class="border px-3 py-2"><?php echo htmlspecialchars($appt['full_name']); ?></td>
+                <td class="border px-3 py-2"><?php echo htmlspecialchars($appt['doctor_name']); ?></td>
+                <td class="border px-3 py-2"><?php echo $appt['appointment_date']; ?></td>
+                <td class="border px-3 py-2"><?php echo ucfirst($appt['status']); ?></td>
+            </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
+
 <?php include('includes/footer.php'); ?>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -290,7 +346,21 @@ $dept_data_json = json_encode($dept_data);
                         }
                     }
                 }
-            }
-        });
+                    }
+                }
+            });
+        }
+
+    function prepareAndPrintReport() {
+        const report = document.getElementById('printReportContainer');
+        if (!report) return;
+
+        report.classList.remove('hidden');
+        window.print();
+
+        // hide report panel after print dialog closes
+        setTimeout(() => {
+            report.classList.add('hidden');
+        }, 1000);
     }
 </script>

@@ -89,7 +89,10 @@ if ($result) {
             <h1 class="text-2xl font-bold text-gray-900">Billing</h1>
             <p class="text-gray-500 text-sm mt-1">Patient invoices and payment records</p>
         </div>
-        <button onclick="openAddBillingModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-5 py-2.5 rounded-xl font-medium transition">+ New Invoice</button>
+        <div class="flex gap-2">
+            <button onclick="renderInvoicePrintReport()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm px-5 py-2.5 rounded-xl font-medium transition">Print Invoice Report</button>
+            <button onclick="openAddBillingModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-5 py-2.5 rounded-xl font-medium transition">+ New Invoice</button>
+        </div>
     </div>
 
     <!-- Summary Cards -->
@@ -179,6 +182,37 @@ if ($result) {
             </tbody>
         </table>
     </div>
+</div>
+
+<!-- Billing Print Report Container -->
+<div id="billingPrintContainer" class="hidden p-6 bg-white text-black">
+    <h1 class="text-2xl font-bold mb-4">Invoice Data Report</h1>
+    <p class="text-sm text-gray-600 mb-4">Generated: <?php echo date('l, d F Y g:i A'); ?></p>
+
+    <table class="w-full text-left text-sm border border-slate-300 mb-6">
+        <thead>
+            <tr>
+                <th class="border px-3 py-2">Invoice #</th>
+                <th class="border px-3 py-2">Patient</th>
+                <th class="border px-3 py-2">Doctor</th>
+                <th class="border px-3 py-2">Amount</th>
+                <th class="border px-3 py-2">Status</th>
+                <th class="border px-3 py-2">Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($billing_records as $record): ?>
+                <tr>
+                    <td class="border px-3 py-2">#<?php echo htmlspecialchars($record['invoice_number']); ?></td>
+                    <td class="border px-3 py-2"><?php echo htmlspecialchars($record['patient_name'] ?? 'N/A'); ?></td>
+                    <td class="border px-3 py-2"><?php echo htmlspecialchars($record['doctor_name'] ?? 'N/A'); ?></td>
+                    <td class="border px-3 py-2"><?php echo number_format($record['total_amount'], 2); ?></td>
+                    <td class="border px-3 py-2"><?php echo htmlspecialchars($record['payment_status']); ?></td>
+                    <td class="border px-3 py-2"><?php echo date('M d, Y', strtotime($record['billing_date'])); ?></td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
 </div>
 
 <!-- Add Billing Modal -->
@@ -423,6 +457,14 @@ function openAddBillingModal() {
 function closeAddBillingModal() {
     document.getElementById('addBillingModal').classList.add('hidden');
     document.getElementById('addBillingForm').reset();
+}
+
+function renderInvoicePrintReport() {
+    const report = document.getElementById('billingPrintContainer');
+    if (!report) return;
+    report.classList.remove('hidden');
+    window.print();
+    setTimeout(() => { report.classList.add('hidden'); }, 1000);
 }
 
 function editBilling(id) {

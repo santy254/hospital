@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
 
-    // Hardcoded admin credentials — replace with DB lookup in production
+    // Simple admin credentials
     if ($username === 'admin' && $password === 'admin123') {
         $_SESSION['admin_logged_in'] = true;
         $_SESSION['admin_username'] = $username;
@@ -45,50 +45,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <p class="text-gray-500 text-sm mt-1">Sign in to your admin account</p>
         </div>
 
-        <!-- Card -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8">
+        <!-- Login Form -->
+        <div class="bg-white rounded-2xl shadow-xl p-8">
+            <form method="POST" class="space-y-6">
+                <?php if ($error): ?>
+                    <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                        <?php echo htmlspecialchars($error); ?>
+                    </div>
+                <?php endif; ?>
 
-            <?php if ($error): ?>
-            <div class="flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl mb-6">
-                <span>⚠️</span> <?= htmlspecialchars($error) ?>
-            </div>
-            <?php endif; ?>
-
-            <form method="POST" action="login.php">
-                <div class="mb-5">
-                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Username</label>
-                    <input
-                        type="text"
-                        name="username"
-                        value="<?= htmlspecialchars($_POST['username'] ?? '') ?>"
-                        placeholder="Enter username"
-                        required
-                        class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition"
-                    >
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                    <input type="text" id="username" name="username" required
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                           placeholder="Enter your username">
                 </div>
 
-                <div class="mb-6">
-                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Password</label>
-                    <input
-                        type="password"
-                        name="password"
-                        placeholder="Enter password"
-                        required
-                        class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition"
-                    >
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <input type="password" id="password" name="password" required
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                           placeholder="Enter your password">
                 </div>
 
-                <button
-                    type="submit"
-                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition text-sm"
-                >
+                <button type="submit"
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition-colors focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                     Sign In
                 </button>
             </form>
 
+            <div class="mt-6 text-center">
+                <p class="text-sm text-gray-500">
+                    Default credentials: <strong>admin</strong> / <strong>admin123</strong>
+                </p>
+            </div>
         </div>
 
-        <p class="text-center text-xs text-gray-400 mt-6">MediCare Hospital Management System &copy; 2026</p>
     </div>
 
 </body>
